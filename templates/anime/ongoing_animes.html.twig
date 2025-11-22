@@ -1,0 +1,90 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Ongoing Animes{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <h1 class="mb-4">{{ title }}</h1>
+    
+    <!-- Search Bar -->
+    <div class="row mb-4">
+        <div class="col-md-6 mx-auto">
+            <form method="get" action="{{ path('app_ongoing_animes') }}" class="d-flex">
+                <div class="input-group">
+                    <input type="text" name="search" class="form-control" placeholder="Search ongoing animes by title..." value="{{ searchTerm ?? '' }}">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-search"></i> Search
+                    </button>
+                    {% if searchTerm is defined and searchTerm is not empty %}
+                        <a href="{{ path('app_ongoing_animes') }}" class="btn btn-outline-secondary">
+                            <i class="fas fa-times"></i> Clear
+                        </a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    {% if searchTerm is defined and searchTerm is not empty %}
+        <div class="alert alert-info mb-4">
+            Showing results for: <strong>{{ searchTerm }}</strong>
+            {% if animes|length == 0 %}
+                <span class="ms-2">- No animes found</span>
+            {% else %}
+                <span class="ms-2">- {{ animes|length }} anime(s) found</span>
+            {% endif %}
+        </div>
+    {% endif %}
+    
+    <div class="row">
+        {% for anime in animes %}
+            <div class="col-md-3 mb-4">
+            <a href="{{ path('app_anime_details', {'id': anime.id}) }}">
+                <div class="card h-100 shadow-sm">
+                    <img src="{{ anime.poster }}" class="card-img-top" alt="{{ anime.title }}" style="height: 250px; object-fit: cover;">
+                    <div class="card-body">
+                        <h5 class="card-title text-truncate">{{ anime.title }}</h5>
+                        <p class="card-text small text-truncate">{{ anime.studio }}</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="badge bg-primary">Ongoing</span>
+                            <div class="rating">
+                                <i class="fas fa-star text-warning"></i>
+                                <span>{{ anime.rating }}/10</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent">
+                        <small class="text-muted">Episodes: {{ anime.episodes }}</small>
+                    </div>
+                </div>
+                </a>
+            </div>
+        {% else %}
+            <div class="col-12">
+                <div class="alert alert-info">
+                    {% if searchTerm is defined and searchTerm is not empty %}
+                        No ongoing animes found matching "{{ searchTerm }}". <a href="{{ path('app_ongoing_animes') }}">View all ongoing animes</a>
+                    {% else %}
+                        No ongoing animes found.
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% block javascripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Add Font Awesome for icons if not already included
+    if (!document.querySelector('link[href*="font-awesome"]')) {
+        const fontAwesome = document.createElement('link');
+        fontAwesome.rel = 'stylesheet';
+        fontAwesome.href = 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css';
+        document.head.appendChild(fontAwesome);
+    }
+});
+</script>
+{% endblock %}
+
+{% endblock %}

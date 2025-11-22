@@ -1,0 +1,86 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Edit Character{% endblock %}
+
+{% block body %}
+<div class="container-fluid mt-5" style="padding: 30px;">
+    <div class="row justify-content-center">
+        <div style="max-width: 1200px; width: 100%;">
+            <div class="card shadow-sm" style="padding: 20px;">
+                <div class="card-header bg-primary text-white" style="padding: 15px;">
+                    <h1 class="h3 mb-0">Edit Character: {{ character.name }}</h1>
+                </div>
+                <div class="card-body">
+                    {% for message in app.flashes('success') %}
+                        <div class="alert alert-success alert-dismissible fade show" role="alert" style="font-size: 1.1rem;">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                    {% for message in app.flashes('error') %}
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert" style="font-size: 1.1rem;">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+
+                    {{ form_start(form, {'attr': {'class': 'needs-validation', 'novalidate': true}}) }}
+                        <h5 class="mt-3 mb-4 text-muted" style="font-size: 1.2rem;">Basic Information</h5>
+                        <div class="row mb-4">
+                            <div class="col-md-6 mb-3">
+                                {{ form_label(form.name, null, {'label_attr': {'class': 'form-label', 'style': 'font-size: 1.1rem;'}}) }}
+                                {{ form_widget(form.name, {'attr': {'class': 'form-control', 'placeholder': 'Enter character name', 'style': 'font-size: 1rem; padding: 10px;'}}) }}
+                                {{ form_errors(form.name) }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                {{ form_label(form.nickname, null, {'label_attr': {'class': 'form-label', 'style': 'font-size: 1.1rem;'}}) }}
+                                {{ form_widget(form.nickname, {'attr': {'class': 'form-control', 'placeholder': 'Enter nickname (optional)', 'style': 'font-size: 1rem; padding: 10px;'}}) }}
+                                {{ form_errors(form.nickname) }}
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            {{ form_label(form.description, null, {'label_attr': {'class': 'form-label', 'style': 'font-size: 1.1rem;'}}) }}
+                            {{ form_widget(form.description, {'attr': {'class': 'form-control', 'rows': 4, 'placeholder': 'Describe the character', 'style': 'font-size: 1rem; padding: 10px;'}}) }}
+                            {{ form_errors(form.description) }}
+                        </div>
+
+                        <h5 class="mt-4 mb-4 text-muted" style="font-size: 1.2rem;">Media Upload</h5>
+                        <div class="mb-4">
+                            {{ form_label(form.imageFile, null, {'label_attr': {'class': 'form-label', 'style': 'font-size: 1.1rem;'}}) }}
+                            {{ form_widget(form.imageFile, {'attr': {'class': 'form-control', 'style': 'font-size: 1rem; padding: 10px;'}}) }}
+                            {{ form_errors(form.imageFile) }}
+                            <small class="form-text text-muted" style="font-size: 0.9rem;">Upload a new character image (max 2MB). Current: <img src="{{ character.image }}" alt="Current Image" style="max-width: 100px;"></small>
+                        </div>
+
+                        <h5 class="mt-4 mb-4 text-muted" style="font-size: 1.2rem;">Details</h5>
+                        <div class="row mb-4">
+                            <div class="col-md-4 mb-3">
+                                {{ form_label(form.gender, null, {'label_attr': {'class': 'form-label', 'style': 'font-size: 1.1rem;'}}) }}
+                                {{ form_widget(form.gender, {'attr': {'class': 'form-control', 'style': 'font-size: 1rem; padding: 10px;'}}) }}
+                                {{ form_errors(form.gender) }}
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                {{ form_label(form.age, null, {'label_attr': {'class': 'form-label', 'style': 'font-size: 1.1rem;'}}) }}
+                                {{ form_widget(form.age, {'attr': {'class': 'form-control', 'placeholder': 'Character age', 'style': 'font-size: 1rem; padding: 10px;'}}) }}
+                                {{ form_errors(form.age) }}
+                            </div>
+                        </div>
+
+                        <h5 class="mt-4 mb-4 text-muted" style="font-size: 1.2rem;">Relationships</h5>
+                        <div class="mb-4">
+                            {{ form_label(form.anime, null, {'label_attr': {'class': 'form-label', 'style': 'font-size: 1.1rem;'}}) }}
+                            {{ form_widget(form.anime, {'attr': {'class': 'form-control', 'style': 'font-size: 1rem; padding: 10px;'}}) }}
+                            {{ form_errors(form.anime) }}
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-5">
+                            <a href="{{ path('app_character_list') }}" class="btn btn-secondary" style="font-size: 1rem; padding: 10px 20px;">Back to List</a>
+                            <button type="submit" class="btn btn-primary" style="font-size: 1rem; padding: 10px 20px;">Finish Edit</button>
+                        </div>
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,197 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Anime List{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <h1>Anime List</h1>
+    
+    <!-- Search and Sort Controls -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <form method="get" action="{{ path('app_anime_list') }}" class="d-flex">
+                <div class="input-group">
+                    <input type="text" name="search" class="form-control" placeholder="Search animes..." value="{{ searchTerm|default('') }}">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-search"></i> Search
+                    </button>
+                </div>
+            </form>
+        </div>
+        <div class="col-md-6">
+            <div class="d-flex justify-content-end">
+                <div class="dropdown">
+                    <button class="btn btn-secondary dropdown-toggle" type="button" id="sortDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        Sort by: {{ currentSort|default('title')|capitalize }}
+                    </button>
+                    <ul class="dropdown-menu" aria-labelledby="sortDropdown">
+                        <li><a class="dropdown-item {% if currentSort|default('title') == 'title' and currentDirection|default('asc') == 'asc' %}active{% endif %}" 
+                              href="{{ path('app_anime_list', {'sort': 'title', 'direction': 'asc', 'search': searchTerm|default('')}) }}">Title (A-Z)</a></li>
+                        <li><a class="dropdown-item {% if currentSort|default('title') == 'title' and currentDirection|default('asc') == 'desc' %}active{% endif %}" 
+                              href="{{ path('app_anime_list', {'sort': 'title', 'direction': 'desc', 'search': searchTerm|default('')}) }}">Title (Z-A)</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item {% if currentSort|default('title') == 'studio' and currentDirection|default('asc') == 'asc' %}active{% endif %}" 
+                              href="{{ path('app_anime_list', {'sort': 'studio', 'direction': 'asc', 'search': searchTerm|default('')}) }}">Studio (A-Z)</a></li>
+                        <li><a class="dropdown-item {% if currentSort|default('title') == 'studio' and currentDirection|default('asc') == 'desc' %}active{% endif %}" 
+                              href="{{ path('app_anime_list', {'sort': 'studio', 'direction': 'desc', 'search': searchTerm|default('')}) }}">Studio (Z-A)</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item {% if currentSort|default('title') == 'releaseDate' and currentDirection|default('asc') == 'asc' %}active{% endif %}" 
+                              href="{{ path('app_anime_list', {'sort': 'releaseDate', 'direction': 'asc', 'search': searchTerm|default('')}) }}">Release Date (Oldest)</a></li>
+                        <li><a class="dropdown-item {% if currentSort|default('title') == 'releaseDate' and currentDirection|default('asc') == 'desc' %}active{% endif %}" 
+                              href="{{ path('app_anime_list', {'sort': 'releaseDate', 'direction': 'desc', 'search': searchTerm|default('')}) }}">Release Date (Newest)</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item {% if currentSort|default('title') == 'episodes' and currentDirection|default('asc') == 'asc' %}active{% endif %}" 
+                              href="{{ path('app_anime_list', {'sort': 'episodes', 'direction': 'asc', 'search': searchTerm|default('')}) }}">Episodes (Low to High)</a></li>
+                        <li><a class="dropdown-item {% if currentSort|default('title') == 'episodes' and currentDirection|default('asc') == 'desc' %}active{% endif %}" 
+                              href="{{ path('app_anime_list', {'sort': 'episodes', 'direction': 'desc', 'search': searchTerm|default('')}) }}">Episodes (High to Low)</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item {% if currentSort|default('title') == 'rating' and currentDirection|default('asc') == 'asc' %}active{% endif %}" 
+                              href="{{ path('app_anime_list', {'sort': 'rating', 'direction': 'asc', 'search': searchTerm|default('')}) }}">Rating (Low to High)</a></li>
+                        <li><a class="dropdown-item {% if currentSort|default('title') == 'rating' and currentDirection|default('asc') == 'desc' %}active{% endif %}" 
+                              href="{{ path('app_anime_list', {'sort': 'rating', 'direction': 'desc', 'search': searchTerm|default('')}) }}">Rating (High to Low)</a></li>
+                    </ul>
+                </div>
+                
+                {% if searchTerm is defined and searchTerm is not empty %}
+                <a href="{{ path('app_anime_list') }}" class="btn btn-outline-secondary ms-2">
+                    <i class="fas fa-times"></i> Clear
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    {% if animes|length > 0 %}
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead class="table-primary">
+                    <tr>
+                        <th>Poster</th>
+                        <th>
+                            <a href="{{ path('app_anime_list', {'sort': 'title', 'direction': currentSort|default('title') == 'title' and currentDirection|default('asc') == 'asc' ? 'desc' : 'asc', 'search': searchTerm|default('')}) }}" class="text-decoration-none text-dark">
+                                Title
+                                {% if currentSort|default('title') == 'title' %}
+                                    <i class="fas fa-sort-{{ currentDirection|default('asc') == 'asc' ? 'up' : 'down' }}"></i>
+                                {% endif %}
+                            </a>
+                        </th>
+                        <th>
+                            <a href="{{ path('app_anime_list', {'sort': 'studio', 'direction': currentSort|default('title') == 'studio' and currentDirection|default('asc') == 'asc' ? 'desc' : 'asc', 'search': searchTerm|default('')}) }}" class="text-decoration-none text-dark">
+                                Studio
+                                {% if currentSort|default('title') == 'studio' %}
+                                    <i class="fas fa-sort-{{ currentDirection|default('asc') == 'asc' ? 'up' : 'down' }}"></i>
+                                {% endif %}
+                            </a>
+                        </th>
+                        <th>Description</th>
+                        <th>
+                            <a href="{{ path('app_anime_list', {'sort': 'releaseDate', 'direction': currentSort|default('title') == 'releaseDate' and currentDirection|default('asc') == 'asc' ? 'desc' : 'asc', 'search': searchTerm|default('')}) }}" class="text-decoration-none text-dark">
+                                Release Date
+                                {% if currentSort|default('title') == 'releaseDate' %}
+                                    <i class="fas fa-sort-{{ currentDirection|default('asc') == 'asc' ? 'up' : 'down' }}"></i>
+                                {% endif %}
+                            </a>
+                        </th>
+                        <th>
+                            <a href="{{ path('app_anime_list', {'sort': 'episodes', 'direction': currentSort|default('title') == 'episodes' and currentDirection|default('asc') == 'asc' ? 'desc' : 'asc', 'search': searchTerm|default('')}) }}" class="text-decoration-none text-dark">
+                                Episodes
+                                {% if currentSort|default('title') == 'episodes' %}
+                                    <i class="fas fa-sort-{{ currentDirection|default('asc') == 'asc' ? 'up' : 'down' }}"></i>
+                                {% endif %}
+                            </a>
+                        </th>
+                        <th>Status</th>
+                        <th>Genres</th>
+                        <th>
+                            <a href="{{ path('app_anime_list', {'sort': 'rating', 'direction': currentSort|default('title') == 'rating' and currentDirection|default('asc') == 'asc' ? 'desc' : 'asc', 'search': searchTerm|default('')}) }}" class="text-decoration-none text-dark">
+                                Rating
+                                {% if currentSort|default('title') == 'rating' %}
+                                    <i class="fas fa-sort-{{ currentDirection|default('asc') == 'asc' ? 'up' : 'down' }}"></i>
+                                {% endif %}
+                            </a>
+                        </th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for anime in animes %}
+                        <tr>
+                            <td><img src="{{ anime.poster }}" alt="{{ anime.title }}" class="img-thumbnail" style="max-width: 100px;"></td>
+                            <td>{{ anime.title }}</td>
+                            <td>{{ anime.studio }}</td>
+                            <td>
+                                <div style="max-width: 250px; max-height: 100px; overflow: auto;">
+                                    {{ anime.description|slice(0, 150) }}{% if anime.description|length > 150 %}...{% endif %}
+                                </div>
+                            </td>
+                            <td>{{ anime.releaseDate ? anime.releaseDate|date('Y-m-d') : 'Unknown' }}</td>
+                            <td>{{ anime.episodes }}</td>
+                            <td>{{ anime.status }}</td>
+                            <td>
+                                <div style="max-width: 150px; max-height: 80px; overflow: auto;">
+                                    {% for genre in anime.genres %}
+                                        <span class="badge bg-secondary">{{ genre }}</span>
+                                    {% endfor %}
+                                </div>
+                            </td>
+                            <td>{{ anime.rating }} ({{ anime.ratingCounts }} votes)</td>
+                            <td>
+                                <div class="btn-group" role="group">
+                                    <a href="{{ path('app_anime_edit', {id: anime.id}) }}" class="btn btn-sm btn-primary">Edit</a>
+                                    <button type="button" class="btn btn-sm btn-danger delete-anime" data-id="{{ anime.id }}">Delete</button>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            {% if searchTerm is defined and searchTerm is not empty %}
+                No animes found matching "{{ searchTerm }}". <a href="{{ path('app_anime_list') }}">Clear search</a>
+            {% else %}
+                No animes found. <a href="{{ path('app_anime_new') }}">Add a new anime</a>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+
+{% block javascripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const deleteButtons = document.querySelectorAll('.delete-anime');
+    
+    deleteButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            if (confirm('Are you sure you want to delete this anime?')) {
+                const animeId = this.getAttribute('data-id');
+                
+                fetch(`/anime/delete/${animeId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.message) {
+                        alert(data.message);
+                        if (response.status === 200) {
+                            // Remove the row from the table on success
+                            this.closest('tr').remove();
+                        }
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('An error occurred while deleting the anime.');
+                });
+            }
+        });
+    });
+});
+</script>
+{% endblock %}
+
+{% endblock %}

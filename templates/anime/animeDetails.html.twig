@@ -1,0 +1,291 @@
+{# templates/anime/animeDetails.html.twig #}
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ anime.title }} - Anime Details{% endblock %}
+
+{% block body %}
+<div class="anime-banner position-relative" style="background-image: url('{{ anime.banner }}'); height: 500px; background-size: cover; background-position: center;">
+    <div class="overlay position-absolute top-0 start-0 w-100 h-100 bg-dark bg-opacity-50 d-flex align-items-center justify-content-center">
+        <h1 class="text-white display-4 fw-bold">{{ anime.title }}</h1>
+    </div>
+</div>
+
+{# Flash messages #}
+{% for message in app.flashes('success') %}
+    <div class="container mt-4">
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    </div>
+{% endfor %}
+
+<div class="container py-5">
+    <div class="row align-items-center">
+        <div class="col-lg-4 text-center">
+            <img src="{{ anime.poster }}" class="img-fluid rounded shadow-sm" alt="{{ anime.title }} poster">
+        </div>
+        <div class="col-lg-8">
+            <h2 class="fw-bold">{{ anime.title }}</h2>
+            
+            <div class="metadata d-flex flex-wrap align-items-center gap-3 mt-3">
+                <span class="badge bg-primary fs-6" id="anime-rating">⭐ {{ anime.rating|number_format(1) }}</span>
+                <span class="badge bg-secondary fs-6">{{ anime.status }}</span>
+                <span class="badge bg-info fs-6">{{ anime.studio }}</span>
+            </div>
+
+            {# Rating Component - only show if user is logged in #}
+            {% if app.user %}
+            <div class="rating-component mt-4">
+                <h5>Rate this anime:</h5>
+                <div class="rating-stars d-flex align-items-center">
+                    <div class="star-rating">
+                        {% for i in 1..10 %}
+                        <input type="radio" id="star{{ i }}" name="rating" value="{{ i }}" />
+                        <label for="star{{ i }}" title="{{ i }} stars">★</label>
+                        {% endfor %}
+                    </div>
+                    <span class="ms-3 rating-value"></span>
+                </div>
+                <button id="submit-rating" class="btn btn-primary mt-2" disabled>Submit Rating</button>
+                <div id="rating-message" class="mt-2"></div>
+            </div>
+            {% endif %}
+
+            {# Action Buttons - only show if user is logged in #}
+            {% if app.user %}
+            <div class="action-buttons d-flex gap-3 mt-4">
+                {# Favorites Button #}
+                <form class="ajax-form" 
+                      data-add-url="{{ path('anime_add_favorite', {'id': anime.id}) }}"
+                      data-remove-url="{{ path('anime_remove_favorite', {'id': anime.id}) }}"
+                      data-state="{{ anime in app.user.favoriteAnimes ? 'remove' : 'add' }}">
+                    <button type="submit" class="btn {{ anime in app.user.favoriteAnimes ? 'btn-outline-danger' : 'btn-danger' }} action-btn">
+                        {{ anime in app.user.favoriteAnimes ? '✖ Remove from Favorites' : '♥ Add to Favorites' }}
+                    </button>
+                </form>
+
+                {# Watch Later Button #}
+                <form class="ajax-form" 
+                      data-add-url="{{ path('anime_watch_later', {'id': anime.id}) }}"
+                      data-remove-url="{{ path('anime_remove_watch_later', {'id': anime.id}) }}"
+                      data-state="{{ anime in app.user.toBeWatchedAnimes ? 'remove' : 'add' }}">
+                    <button type="submit" class="btn {{ anime in app.user.toBeWatchedAnimes ? 'btn-outline-warning' : 'btn-warning' }} action-btn">
+                        {{ anime in app.user.toBeWatchedAnimes ? '✖ Remove from Watch Later' : '⏱ Watch Later' }}
+                    </button>
+                </form>
+
+                {# Finished Button #}
+                <form class="ajax-form" 
+                      data-add-url="{{ path('anime_finish', {'id': anime.id}) }}"
+                      data-remove-url="{{ path('anime_remove_finished', {'id': anime.id}) }}"
+                      data-state="{{ anime in app.user.finishedAnimes ? 'remove' : 'add' }}">
+                    <button type="submit" class="btn {{ anime in app.user.finishedAnimes ? 'btn-outline-success' : 'btn-success' }} action-btn">
+                        {{ anime in app.user.finishedAnimes ? '✖ Remove from Watched' : '✔ Add to Watched' }}
+                    </button>
+                </form>
+            </div>
+            {% endif %}
+
+            <div id="ajax-notifications" class="position-fixed top-0 end-0 p-3" style="z-index: 9999"></div>
+
+            <p class="mt-4 text-muted">{{ anime.description }}</p>
+
+            <div class="details-grid row row-cols-1 row-cols-md-2 g-3">
+                <div><strong>Release Year:</strong> {{ anime.releaseDate|date('Y') }}</div>
+                <div><strong>Episodes:</strong> {{ anime.episodes }}</div>
+                <div><strong>Genres:</strong> {{ anime.genres|join(', ') }}</div>
+                <div><strong>Seasons:</strong> {{ anime.seasonsNumber }}</div>
+            </div>
+
+            {% if anime.characters|length > 0 %}
+            <h3 class="mt-5">Main Characters</h3>
+            <div class="row justify-content-center">
+                {% for character in anime.characters %}
+                <div class="col-sm-6 col-md-4 col-lg-3">
+                    <a href="{{ path('app_character_details', {'id': character.id}) }}" class="text-decoration-none">
+                        <div class="character-card shadow-sm p-3 bg-light rounded text-center">
+                            <img src="{{ character.image }}" class="img-fluid rounded w-100" style="object-fit: cover; height: 200px;" alt="{{ character.name }}">
+                            <h5 class="mt-3 mb-0 text-center">{{ character.name }}</h5>
+                        </div>
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+/* Star Rating CSS */
+.star-rating {
+    display: flex;
+    font-size: 1.5em;
+    justify-content: flex-start;
+    padding: 0 0.2em;
+    text-align: center;
+}
+
+.star-rating input {
+    display: none;
+}
+
+.star-rating label {
+    color: #ccc;
+    cursor: pointer;
+    padding: 0 0.1em;
+    transition: color 0.3s;
+}
+
+/* Fix for the star rating order */
+.star-rating input:checked ~ label {
+    color: #f90;
+}
+
+.star-rating label:hover,
+.star-rating label:hover ~ label {
+    color: #fc0;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Handle form submissions
+    document.querySelectorAll('.ajax-form').forEach(form => {
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const button = form.querySelector('.action-btn');
+            const originalText = button.innerHTML;
+            
+            // Disable button and show loading state
+            button.disabled = true;
+            button.innerHTML = `<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>`;
+
+            try {
+                const currentState = form.dataset.state;
+                const url = currentState === 'add' ? form.dataset.addUrl : form.dataset.removeUrl;
+                
+                const response = await fetch(url, { method: 'POST' });
+                
+                if (!response.ok) {
+                    throw new Error('Action failed');
+                }
+
+                const result = await response.json();
+                
+                // Update button state and text
+                form.dataset.state = currentState === 'add' ? 'remove' : 'add';
+                button.innerHTML = result.newText;
+                
+                // Update button class
+                button.className = button.className
+                    .replace(/btn-(outline-)?(danger|warning|success)/g, '')
+                    .trim() + ' ' + result.btnClass;
+                
+            } catch (error) {
+                console.error('Error:', error);
+                button.innerHTML = originalText;
+            } finally {
+                button.disabled = false;
+            }
+        });
+    });
+
+    // Rating system - fixed to ensure correct star values
+    const starRating = document.querySelector('.star-rating');
+    if (starRating) {
+        // Reverse the order of the inputs and labels to match the expected behavior
+        const inputs = Array.from(starRating.querySelectorAll('input'));
+        const labels = Array.from(starRating.querySelectorAll('label'));
+        
+        // Clear the star rating container
+        starRating.innerHTML = '';
+        
+        // Re-add the inputs and labels in reverse order (10 to 1)
+        for (let i = 10; i >= 1; i--) {
+            const input = document.createElement('input');
+            input.type = 'radio';
+            input.id = `star${i}`;
+            input.name = 'rating';
+            input.value = i;
+            
+            const label = document.createElement('label');
+            label.setAttribute('for', `star${i}`);
+            label.setAttribute('title', `${i} stars`);
+            label.textContent = '★';
+            
+            starRating.appendChild(input);
+            starRating.appendChild(label);
+        }
+    }
+    
+    const ratingInputs = document.querySelectorAll('.star-rating input');
+    const submitRatingBtn = document.getElementById('submit-rating');
+    const ratingMessage = document.getElementById('rating-message');
+    const ratingValueDisplay = document.querySelector('.rating-value');
+    let selectedRating = 0;
+
+    // Star rating selection
+    ratingInputs.forEach(input => {
+        input.addEventListener('change', () => {
+            selectedRating = parseInt(input.value);
+            ratingValueDisplay.textContent = `${selectedRating}/10`;
+            submitRatingBtn.disabled = false;
+        });
+    });
+
+    // Submit rating
+    if (submitRatingBtn) {
+        submitRatingBtn.addEventListener('click', async () => {
+            if (selectedRating < 1 || selectedRating > 10) {
+                ratingMessage.innerHTML = '<div class="alert alert-danger">Please select a rating between 1 and 10</div>';
+                return;
+            }
+
+            // Disable button and show loading state
+            submitRatingBtn.disabled = true;
+            submitRatingBtn.innerHTML = `<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Submitting...`;
+
+            try {
+                const formData = new FormData();
+                formData.append('rating', selectedRating);
+                
+                const response = await fetch('{{ path('anime_rate', {'id': anime.id}) }}', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Rating submission failed');
+                }
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    // Update the rating display
+                    document.getElementById('anime-rating').textContent = `⭐ ${result.newRating}`;
+                    
+                    // Show success message
+                    ratingMessage.innerHTML = `<div class="alert alert-success">${result.message}</div>`;
+                    
+                    // Reset the form
+                    setTimeout(() => {
+                        ratingMessage.innerHTML = '';
+                    }, 3000);
+                } else {
+                    throw new Error(result.message || 'Rating submission failed');
+                }
+                
+            } catch (error) {
+                console.error('Error:', error);
+                ratingMessage.innerHTML = `<div class="alert alert-danger">${error.message || 'An error occurred while submitting your rating'}</div>`;
+            } finally {
+                submitRatingBtn.disabled = false;
+                submitRatingBtn.textContent = 'Submit Rating';
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

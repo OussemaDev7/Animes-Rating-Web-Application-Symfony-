@@ -1,0 +1,102 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}My Favorite Animes{% endblock %}
+
+{% block body %}
+<div class="container">
+    <h1 class="mb-4">My Favorite Animes</h1>
+    
+    {% if animes.empty %}
+        <div class="alert alert-info">
+            <p>You haven't added any favorite animes yet.</p>
+            <a href="{{ path('app_top_animes') }}" class="btn btn-primary mt-2">Browse Animes</a>
+        </div>
+    {% else %}
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4" id="animes-container">
+            {% for anime in animes %}
+                <div class="col anime-item" data-id="{{ anime.id }}">
+                    <div class="card h-100 shadow-sm">
+                        <img src="{{ asset(anime.poster) }}" class="card-img-top" alt="{{ anime.title }}" 
+                             style="height: 250px; object-fit: cover;">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ anime.title }}</h5>
+                            <p class="card-text small">{{ anime.description|length > 100 ? anime.description|slice(0, 100) ~ '...' : anime.description }}</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    {% for genre in anime.genres|slice(0, 3) %}
+                                        <span class="badge bg-secondary">{{ genre }}</span>
+                                    {% endfor %}
+                                </div>
+                                <div class="text-warning">
+                                    <i class="fas fa-star"></i> {{ anime.rating|number_format(1) }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-footer bg-transparent d-flex justify-content-between">
+                            <a href="{{ path('anime_details', {'id': anime.id}) }}" class="btn btn-sm btn-outline-primary">View Details</a>
+                            <button type="button" class="btn btn-sm btn-outline-danger remove-favorite" data-id="{{ anime.id }}">
+                                <i class="fas fa-heart-broken"></i> Remove
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+    
+    <div class="mt-4">
+        <a href="{{ path('app_favorite_characters') }}" class="btn btn-outline-primary">
+            <i class="fas fa-heart"></i> My Favorite Characters
+        </a>
+        <a href="{{ path('app_watch_later') }}" class="btn btn-outline-primary">
+            <i class="fas fa-clock"></i> My Watch Later List
+        </a>
+        <a href="{{ path('app_finished_animes') }}" class="btn btn-outline-primary">
+            <i class="fas fa-check-circle"></i> My Finished Animes
+        </a>
+    </div>
+</div>
+
+{% block javascripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Handle remove favorite anime
+    document.querySelectorAll('.remove-favorite').forEach(button => {
+        button.addEventListener('click', function() {
+            const animeId = this.getAttribute('data-id');
+            if (confirm('Are you sure you want to remove this anime from favorites?')) {
+                // Send AJAX request
+                fetch(`/anime/${animeId}/remove-favorite`, {
+                    method: 'POST',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.message) {
+                        // Remove the anime from the UI
+                        const animeElement = document.querySelector(`.anime-item[data-id="${animeId}"]`);
+                        if (animeElement) {
+                            animeElement.remove();
+                            
+                            // Check if there are any animes left
+                            const remainingAnimes = document.querySelectorAll('.anime-item');
+                            if (remainingAnimes.length === 0) {
+                                // No animes left, refresh the page to show the empty state
+                                location.reload();
+                            }
+                        }
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('An error occurred while removing the anime from favorites.');
+                });
+            }
+        });
+    });
+});
+</script>
+{% endblock %}
+{% endblock %}

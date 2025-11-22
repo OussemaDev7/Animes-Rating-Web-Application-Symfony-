@@ -1,0 +1,72 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Edit Profile{% endblock %}
+
+{% block body %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h2 class="mb-0">Edit Profile</h2>
+            </div>
+            <div class="card-body">
+                {% for message in app.flashes('success') %}
+                    <div class="alert alert-success">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+                
+                {% for message in app.flashes('error') %}
+                    <div class="alert alert-danger">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+                
+                <div class="row mb-4">
+                    <div class="col-md-4 text-center">
+                        <div class="mb-3">
+                            <img src="{{ user.avatar ? asset(user.avatar) : asset('images/defaultAvatar.jpg') }}" 
+                                 alt="{{ user.username }}" 
+                                 class="img-fluid rounded-circle" 
+                                 style="width: 150px; height: 150px; object-fit: cover; border: 3px solid #87CEEB;">
+                        </div>
+                        <p class="text-muted">Member since: {{ user.createdAt|date('M d, Y') }}</p>
+                    </div>
+                    <div class="col-md-8">
+                        {{ form_start(profileForm) }}
+                            <div class="mb-3">
+                                {{ form_label(profileForm.username) }}
+                                {{ form_widget(profileForm.username) }}
+                                <div class="form-text text-muted">Username cannot be changed</div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                {{ form_label(profileForm.email) }}
+                                {{ form_widget(profileForm.email) }}
+                                <div class="form-text text-muted">Email cannot be changed</div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                {{ form_label(profileForm.bio) }}
+                                {{ form_widget(profileForm.bio) }}
+                                {{ form_errors(profileForm.bio) }}
+                            </div>
+                            
+                            <div class="mb-3">
+                                {{ form_label(profileForm.avatarFile) }}
+                                {{ form_widget(profileForm.avatarFile) }}
+                                <div class="form-text text-muted">Upload a profile picture (max size: 2MB)</div>
+                                {{ form_errors(profileForm.avatarFile) }}
+                            </div>
+                            
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-primary">Save Changes</button>
+                            </div>
+                        {{ form_end(profileForm) }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

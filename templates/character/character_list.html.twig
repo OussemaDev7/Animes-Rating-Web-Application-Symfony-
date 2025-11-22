@@ -1,0 +1,183 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Character List{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <h1>Character List</h1>
+    
+    <!-- Search and Sort Controls -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <form method="get" action="{{ path('app_character_list') }}" class="d-flex">
+                <div class="input-group">
+                    <input type="text" name="search" class="form-control" placeholder="Search characters..." value="{{ searchTerm }}">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-search"></i> Search
+                    </button>
+                </div>
+            </form>
+        </div>
+        <div class="col-md-6">
+            <div class="d-flex justify-content-end">
+                <div class="dropdown">
+                    <button class="btn btn-secondary dropdown-toggle" type="button" id="sortDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        Sort by: {{ currentSort|capitalize }}
+                    </button>
+                    <ul class="dropdown-menu" aria-labelledby="sortDropdown">
+                        <li><a class="dropdown-item {% if currentSort == 'name' and currentDirection == 'asc' %}active{% endif %}" 
+                              href="{{ path('app_character_list', {'sort': 'name', 'direction': 'asc', 'search': searchTerm}) }}">Name (A-Z)</a></li>
+                        <li><a class="dropdown-item {% if currentSort == 'name' and currentDirection == 'desc' %}active{% endif %}" 
+                              href="{{ path('app_character_list', {'sort': 'name', 'direction': 'desc', 'search': searchTerm}) }}">Name (Z-A)</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item {% if currentSort == 'gender' and currentDirection == 'asc' %}active{% endif %}" 
+                              href="{{ path('app_character_list', {'sort': 'gender', 'direction': 'asc', 'search': searchTerm}) }}">Gender (A-Z)</a></li>
+                        <li><a class="dropdown-item {% if currentSort == 'gender' and currentDirection == 'desc' %}active{% endif %}" 
+                              href="{{ path('app_character_list', {'sort': 'gender', 'direction': 'desc', 'search': searchTerm}) }}">Gender (Z-A)</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item {% if currentSort == 'age' and currentDirection == 'asc' %}active{% endif %}" 
+                              href="{{ path('app_character_list', {'sort': 'age', 'direction': 'asc', 'search': searchTerm}) }}">Age (Low to High)</a></li>
+                        <li><a class="dropdown-item {% if currentSort == 'age' and currentDirection == 'desc' %}active{% endif %}" 
+                              href="{{ path('app_character_list', {'sort': 'age', 'direction': 'desc', 'search': searchTerm}) }}">Age (High to Low)</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item {% if currentSort == 'rating' and currentDirection == 'asc' %}active{% endif %}" 
+                              href="{{ path('app_character_list', {'sort': 'rating', 'direction': 'asc', 'search': searchTerm}) }}">Rating (Low to High)</a></li>
+                        <li><a class="dropdown-item {% if currentSort == 'rating' and currentDirection == 'desc' %}active{% endif %}" 
+                              href="{{ path('app_character_list', {'sort': 'rating', 'direction': 'desc', 'search': searchTerm}) }}">Rating (High to Low)</a></li>
+                    </ul>
+                </div>
+                
+                {% if searchTerm is not empty %}
+                <a href="{{ path('app_character_list') }}" class="btn btn-outline-secondary ms-2">
+                    <i class="fas fa-times"></i> Clear
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    {% if characters|length > 0 %}
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead class="table-primary">
+                    <tr>
+                        <th>Image</th>
+                        <th>
+                            <a href="{{ path('app_character_list', {'sort': 'name', 'direction': currentSort == 'name' and currentDirection == 'asc' ? 'desc' : 'asc', 'search': searchTerm}) }}" class="text-decoration-none text-dark">
+                                Name
+                                {% if currentSort == 'name' %}
+                                    <i class="fas fa-sort-{{ currentDirection == 'asc' ? 'up' : 'down' }}"></i>
+                                {% endif %}
+                            </a>
+                        </th>
+                        <th>Nickname</th>
+                        <th>
+                            <a href="{{ path('app_character_list', {'sort': 'gender', 'direction': currentSort == 'gender' and currentDirection == 'asc' ? 'desc' : 'asc', 'search': searchTerm}) }}" class="text-decoration-none text-dark">
+                                Gender
+                                {% if currentSort == 'gender' %}
+                                    <i class="fas fa-sort-{{ currentDirection == 'asc' ? 'up' : 'down' }}"></i>
+                                {% endif %}
+                            </a>
+                        </th>
+                        <th>
+                            <a href="{{ path('app_character_list', {'sort': 'age', 'direction': currentSort == 'age' and currentDirection == 'asc' ? 'desc' : 'asc', 'search': searchTerm}) }}" class="text-decoration-none text-dark">
+                                Age
+                                {% if currentSort == 'age' %}
+                                    <i class="fas fa-sort-{{ currentDirection == 'asc' ? 'up' : 'down' }}"></i>
+                                {% endif %}
+                            </a>
+                        </th>
+                        <th>
+                            <a href="{{ path('app_character_list', {'sort': 'rating', 'direction': currentSort == 'rating' and currentDirection == 'asc' ? 'desc' : 'asc', 'search': searchTerm}) }}" class="text-decoration-none text-dark">
+                                Rating
+                                {% if currentSort == 'rating' %}
+                                    <i class="fas fa-sort-{{ currentDirection == 'asc' ? 'up' : 'down' }}"></i>
+                                {% endif %}
+                            </a>
+                        </th>
+                        <th>Description</th>
+                        <th>Anime</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for character in characters %}
+                        <tr>
+                            <td><img src="{{ character.image }}" alt="{{ character.name }}" class="img-thumbnail" style="max-width: 100px;"></td>
+                            <td>{{ character.name }}</td>
+                            <td>{{ character.nickname ?? 'N/A' }}</td>
+                            <td>{{ character.gender }}</td>
+                            <td>{{ character.age ?? 'Unknown' }}</td>
+                            <td>{{ character.rating }} ({{ character.ratingCounts }} votes)</td>
+                            <td>
+                                <div style="max-width: 250px; max-height: 100px; overflow: auto;">
+                                    {{ character.description|slice(0, 150) }}{% if character.description|length > 150 %}...{% endif %}
+                                </div>
+                            </td>
+                            <td>
+                                {% for anime in character.anime %}
+                                    {{ anime.title }}{% if not loop.last %}, {% endif %}
+                                {% else %}
+                                    No anime associated
+                                {% endfor %}
+                            </td>
+                            <td>
+                                <div class="btn-group" role="group">
+                                    <a href="{{ path('app_character_edit', {id: character.id}) }}" class="btn btn-sm btn-primary">Edit</a>
+                                    <button type="button" class="btn btn-sm btn-danger delete-character" data-id="{{ character.id }}">Delete</button>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            {% if searchTerm is not empty %}
+                No characters found matching "{{ searchTerm }}". <a href="{{ path('app_character_list') }}">Clear search</a>
+            {% else %}
+                No characters found. <a href="{{ path('app_character_new') }}">Add a new character</a>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+
+{% block javascripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const deleteButtons = document.querySelectorAll('.delete-character');
+    
+    deleteButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            if (confirm('Are you sure you want to delete this character?')) {
+                const characterId = this.getAttribute('data-id');
+                
+                fetch(`/character/delete/${characterId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.message) {
+                        alert(data.message);
+                        if (response.status === 200) {
+                            // Remove the row from the table on success
+                            this.closest('tr').remove();
+                        }
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('An error occurred while deleting the character.');
+                });
+            }
+        });
+    });
+});
+</script>
+{% endblock %}
+
+{% endblock %}

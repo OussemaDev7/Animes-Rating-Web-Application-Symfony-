@@ -1,0 +1,102 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Top Characters{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <h1 class="mb-4">{{ title }}</h1>
+    
+    <!-- Search Bar -->
+    <div class="row mb-4">
+        <div class="col-md-6 mx-auto">
+            <form method="get" action="{{ path('app_top_characters') }}" class="d-flex">
+                <div class="input-group">
+                    <input type="text" name="search" class="form-control" placeholder="Search characters by name..." value="{{ searchTerm ?? '' }}">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-search"></i> Search
+                    </button>
+                    {% if searchTerm is defined and searchTerm is not empty %}
+                        <a href="{{ path('app_top_characters') }}" class="btn btn-outline-secondary">
+                            <i class="fas fa-times"></i> Clear
+                        </a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    {% if searchTerm is defined and searchTerm is not empty %}
+        <div class="alert alert-info mb-4">
+            Showing results for: <strong>{{ searchTerm }}</strong>
+            {% if characters|length == 0 %}
+                <span class="ms-2">- No characters found</span>
+            {% else %}
+                <span class="ms-2">- {{ characters|length }} character(s) found</span>
+            {% endif %}
+        </div>
+    {% endif %}
+    
+    <div class="row">
+        {% for character in characters %}
+            <div class="col-md-3 mb-4">
+            <a href="{{ path('app_character_details', {'id': character.id}) }}">
+                <div class="card h-100 shadow-sm">
+                    <img src="{{ character.image }}" class="card-img-top" alt="{{ character.name }}" style="height: 250px; object-fit: cover;">
+                    <div class="card-body">
+                        <h5 class="card-title text-truncate">{{ character.name }}</h5>
+                        <p class="card-text small text-truncate">{{ character.nickname ?? 'No nickname' }}</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="badge bg-secondary">{{ character.gender }}</span>
+                            <div class="rating">
+                                <i class="fas fa-star text-warning"></i>
+                                <span>{{ character.rating }}/10</span>
+                            </div>
+                        </div>
+                    </div>
+                    <a href="{{ path('app_character_details', {'id': character.id}) }}">
+                    <div class="card-footer bg-transparent">
+                        <small class="text-muted">
+                            Appears in: 
+                            {% if character.anime|length > 0 %}
+                                {% for anime in character.anime|slice(0, 2) %}
+                                    {{ anime.title }}{% if not loop.last %}, {% endif %}
+                                {% endfor %}
+                                {% if character.anime|length > 2 %}...{% endif %}
+                            {% else %}
+                                No anime
+                            {% endif %}
+                        </small>
+                    </div>
+                    </a>
+                </div>
+            </a>
+            </div>
+        {% else %}
+            <div class="col-12">
+                <div class="alert alert-info">
+                    {% if searchTerm is defined and searchTerm is not empty %}
+                        No characters found matching "{{ searchTerm }}". <a href="{{ path('app_top_characters') }}">View all characters</a>
+                    {% else %}
+                        No characters found.
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% block javascripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Add Font Awesome for icons if not already included
+    if (!document.querySelector('link[href*="font-awesome"]')) {
+        const fontAwesome = document.createElement('link');
+        fontAwesome.rel = 'stylesheet';
+        fontAwesome.href = 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css';
+        document.head.appendChild(fontAwesome);
+    }
+});
+</script>
+{% endblock %}
+
+{% endblock %}

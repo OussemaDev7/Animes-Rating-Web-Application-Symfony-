@@ -1,0 +1,107 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Register{% endblock %}
+
+{% block body %}
+<div class="container d-flex justify-content-center align-items-center" style="min-height: 80vh;">
+  <div class="card shadow w-100" style="max-width: 500px; border-radius: 15px; overflow: hidden;">
+    <div class="card-header bg-primary text-white text-center py-3">
+      <h2 class="mb-0"><i class="fas fa-user-plus me-2"></i>Create Account</h2>
+    </div>
+    <div class="card-body p-4">
+      {% if form_errors(form) %}
+        <div class="alert alert-danger">
+          {{ form_errors(form) }}
+        </div>
+      {% endif %}
+      
+      {{ form_start(form) }}
+        <div class="mb-3">
+          <label for="{{ form.username.vars.id }}" class="form-label fw-bold">
+            <i class="fas fa-user me-2 text-primary"></i>Username
+          </label>
+          {{ form_widget(form.username, {
+            'attr': {
+              'class': 'form-control form-control-lg',
+              'placeholder': 'Choose a username'
+            }
+          }) }}
+          <div class="form-text">Your unique username for the anime community</div>
+          {{ form_errors(form.username) }}
+        </div>
+        
+        <div class="mb-3">
+          <label for="{{ form.email.vars.id }}" class="form-label fw-bold">
+            <i class="fas fa-envelope me-2 text-primary"></i>Email
+          </label>
+          {{ form_widget(form.email, {
+            'attr': {
+              'class': 'form-control form-control-lg',
+              'placeholder': 'Enter your email'
+            }
+          }) }}
+          <div class="form-text">We'll never share your email with anyone else</div>
+          {{ form_errors(form.email) }}
+        </div>
+        
+        <div class="mb-3">
+          <label for="{{ form.password.first.vars.id }}" class="form-label fw-bold">
+            <i class="fas fa-lock me-2 text-primary"></i>Password
+          </label>
+          {{ form_widget(form.password.first, {
+            'attr': {
+              'class': 'form-control form-control-lg',
+              'placeholder': 'Create a password'
+            }
+          }) }}
+          <div class="form-text">Use at least 8 characters with letters and numbers</div>
+          {{ form_errors(form.password.first) }}
+        </div>
+        
+        <div class="mb-4">
+          <label for="{{ form.password.second.vars.id }}" class="form-label fw-bold">
+            <i class="fas fa-lock me-2 text-primary"></i>Confirm Password
+          </label>
+          {{ form_widget(form.password.second, {
+            'attr': {
+              'class': 'form-control form-control-lg',
+              'placeholder': 'Confirm your password'
+            }
+          }) }}
+          {{ form_errors(form.password.second) }}
+        </div>
+        
+        <div class="d-grid gap-2">
+          <button type="submit" class="btn btn-primary btn-lg">
+            <i class="fas fa-sign-in-alt me-2"></i>Register
+          </button>
+        </div>
+      {{ form_end(form) }}
+      
+      <div class="text-center mt-4">
+        <p class="mb-0">Already have an account? 
+          <a href="{{ path('app_login') }}" class="text-primary fw-bold">
+            Login here <i class="fas fa-arrow-right ms-1"></i>
+          </a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .form-control:focus {
+    border-color: #87CEEB;
+    box-shadow: 0 0 0 0.25rem rgba(135, 206, 235, 0.25);
+  }
+  
+  .btn-primary {
+    transition: all 0.3s ease;
+  }
+  
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  }
+</style>
+{% endblock %}

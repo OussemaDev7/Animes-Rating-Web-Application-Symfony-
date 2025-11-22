@@ -1,0 +1,123 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Edit Anime{% endblock %}
+
+{% block body %}
+<div class="container-fluid mt-5" style="padding: 30px;">
+    <div class="row justify-content-center">
+        <div style="max-width: 1200px; width: 100%;">
+            <div class="card shadow-sm" style="padding: 20px;">
+                <div class="card-header bg-primary text-white" style="padding: 15px;">
+                    <h1 class="h3 mb-0">Edit Anime: {{ anime.title }}</h1>
+                </div>
+                <div class="card-body">
+                    {% for message in app.flashes('success') %}
+                        <div class="alert alert-success alert-dismissible fade show" role="alert" style="font-size: 1.1rem;">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                    {% for message in app.flashes('error') %}
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert" style="font-size: 1.1rem;">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+
+                    {{ form_start(form, {'attr': {'class': 'needs-validation', 'novalidate': true}}) }}
+                        <h5 class="mt-3 mb-4 text-muted" style="font-size: 1.2rem;">Basic Information</h5>
+                        <div class="row mb-4">
+                            <div class="col-md-6 mb-3">
+                                {{ form_label(form.title, null, {'label_attr': {'class': 'form-label', 'style': 'font-size: 1.1rem;'}}) }}
+                                {{ form_widget(form.title, {'attr': {'class': 'form-control', 'placeholder': 'Enter anime title', 'style': 'font-size: 1rem; padding: 10px;'}}) }}
+                                {{ form_errors(form.title) }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                {{ form_label(form.studio, null, {'label_attr': {'class': 'form-label', 'style': 'font-size: 1.1rem;'}}) }}
+                                {{ form_widget(form.studio, {'attr': {'class': 'form-control', 'placeholder': 'Enter studio name', 'style': 'font-size: 1rem; padding: 10px;'}}) }}
+                                {{ form_errors(form.studio) }}
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            {{ form_label(form.description, null, {'label_attr': {'class': 'form-label', 'style': 'font-size: 1.1rem;'}}) }}
+                            {{ form_widget(form.description, {'attr': {'class': 'form-control', 'rows': 4, 'placeholder': 'Describe the anime', 'style': 'font-size: 1rem; padding: 10px;'}}) }}
+                            {{ form_errors(form.description) }}
+                        </div>
+
+                        <h5 class="mt-4 mb-4 text-muted" style="font-size: 1.2rem;">Media Uploads</h5>
+                        <div class="row mb-4">
+                            <div class="col-md-6 mb-3">
+                                {{ form_label(form.posterFile, null, {'label_attr': {'class': 'form-label', 'style': 'font-size: 1.1rem;'}}) }}
+                                {{ form_widget(form.posterFile, {'attr': {'class': 'form-control', 'style': 'font-size: 1rem; padding: 10px;'}}) }}
+                                {{ form_errors(form.posterFile) }}
+                                <small class="form-text text-muted" style="font-size: 0.9rem;">Upload a new poster image (max 2MB). Current: <img src="{{ anime.poster }}" alt="Current Poster" style="max-width: 100px;"></small>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                {{ form_label(form.bannerFile, null, {'label_attr': {'class': 'form-label', 'style': 'font-size: 1.1rem;'}}) }}
+                                {{ form_widget(form.bannerFile, {'attr': {'class': 'form-control', 'style': 'font-size: 1rem; padding: 10px;'}}) }}
+                                {{ form_errors(form.bannerFile) }}
+                                <small class="form-text text-muted" style="font-size: 0.9rem;">Upload a new banner image (max 2MB). Current: <img src="{{ anime.banner }}" alt="Current Banner" style="max-width: 100px;"></small>
+                            </div>
+                        </div>
+
+                        <h5 class="mt-4 mb-4 text-muted" style="font-size: 1.2rem;">Details</h5>
+                        <div class="row mb-4">
+                            <div class="col-md-6 mb-3">
+                                {{ form_label(form.releaseDate, null, {'label_attr': {'class': 'form-label', 'style': 'font-size: 1.1rem;'}}) }}
+                                {{ form_widget(form.releaseDate, {'attr': {'class': 'form-control', 'style': 'font-size: 1rem; padding: 10px;'}}) }}
+                                {{ form_errors(form.releaseDate) }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                {{ form_label(form.endDate, null, {'label_attr': {'class': 'form-label', 'style': 'font-size: 1.1rem;'}}) }}
+                                {{ form_widget(form.endDate, {'attr': {'class': 'form-control', 'style': 'font-size: 1rem; padding: 10px;'}}) }}
+                                {{ form_errors(form.endDate) }}
+                            </div>
+                        </div>
+                        <div class="row mb-4">
+                            <div class="col-md-4 mb-3">
+                                {{ form_label(form.episodes, null, {'label_attr': {'class': 'form-label', 'style': 'font-size: 1.1rem;'}}) }}
+                                {{ form_widget(form.episodes, {'attr': {'class': 'form-control', 'placeholder': 'Number of episodes', 'style': 'font-size: 1rem; padding: 10px;'}}) }}
+                                {{ form_errors(form.episodes) }}
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                {{ form_label(form.seasonsNumber, null, {'label_attr': {'class': 'form-label', 'style': 'font-size: 1.1rem;'}}) }}
+                                {{ form_widget(form.seasonsNumber, {'attr': {'class': 'form-control', 'placeholder': 'Number of seasons', 'style': 'font-size: 1rem; padding: 10px;'}}) }}
+                                {{ form_errors(form.seasonsNumber) }}
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                {{ form_label(form.status, null, {'label_attr': {'class': 'form-label', 'style': 'font-size: 1.1rem;'}}) }}
+                                {{ form_widget(form.status, {'attr': {'class': 'form-control', 'style': 'font-size: 1rem; padding: 10px;'}}) }}
+                                {{ form_errors(form.status) }}
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            {{ form_label(form.genres, null, {'label_attr': {'class': 'form-label', 'style': 'font-size: 1.1rem;'}}) }}
+                            <div class="d-flex flex-wrap">
+                                {% for genre in form.genres %}
+                                    <div class="form-check me-4 mb-2">
+                                        {{ form_widget(genre, {'attr': {'class': 'form-check-input'}}) }}
+                                        {{ form_label(genre, null, {'label_attr': {'class': 'form-check-label', 'style': 'font-size: 1rem; margin-left: 5px;'}}) }}
+                                    </div>
+                                {% endfor %}
+                            </div>
+                            {{ form_errors(form.genres) }}
+                        </div>
+
+                        <h5 class="mt-4 mb-4 text-muted" style="font-size: 1.2rem;">Relationships</h5>
+                        <div class="mb-4">
+                            {{ form_label(form.parentAnime, null, {'label_attr': {'class': 'form-label', 'style': 'font-size: 1.1rem;'}}) }}
+                            {{ form_widget(form.parentAnime, {'attr': {'class': 'form-control', 'style': 'font-size: 1rem; padding: 10px;'}}) }}
+                            {{ form_errors(form.parentAnime) }}
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-5">
+                            <a href="{{ path('app_anime_list') }}" class="btn btn-secondary" style="font-size: 1rem; padding: 10px 20px;">Back to List</a>
+                            <button type="submit" class="btn btn-primary" style="font-size: 1rem; padding: 10px 20px;">Finish Edit</button>
+                        </div>
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,214 @@
+{# templates/character/characterDetails.html.twig #}
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ character.name }} - Character Details{% endblock %}
+
+{% block body %}
+<div class="container py-5">
+    <div class="row align-items-center">
+        <div class="col-lg-4 text-center">
+            <img src="{{ character.image }}" class="img-fluid rounded shadow-sm" alt="{{ character.name }}">
+        </div>
+        <div class="col-lg-8">
+            <h1 class="display-4">{{ character.name }}</h1>
+            {% if character.nickname %}
+                <h3 class="text-muted">"{{ character.nickname }}"</h3>
+            {% endif %}
+            
+            <div class="metadata d-flex flex-wrap align-items-center gap-3 mt-3">
+                <span class="badge bg-primary fs-6">⭐ {{ character.rating|number_format(1) }}</span>
+                <span class="badge bg-secondary fs-6">{{ character.gender }}</span>
+                {% if character.age %}<span class="badge bg-info fs-6">{{ character.age }} years</span>{% endif %}
+                
+                {# Favorite Button - only show if user is logged in #}
+                {% if app.user %}
+                <form class="ajax-form" 
+                      data-add-url="{{ path('character_add_favorite', {'id': character.id}) }}"
+                      data-remove-url="{{ path('character_remove_favorite', {'id': character.id}) }}"
+                      data-state="{{ character in app.user.favoriteCharacters ? 'remove' : 'add' }}">
+                    <button type="submit" class="btn {{ character in app.user.favoriteCharacters ? 'btn-outline-danger' : 'btn-danger' }} action-btn">
+                        {{ character in app.user.favoriteCharacters ? '✖ Remove from Favorites' : '♥ Add to Favorites' }}
+                    </button>
+                </form>
+                {# Rating Component - only show if user is logged in #}
+<div class="rating-component mt-4">
+    <h5>Rate this character:</h5>
+    <div class="rating-stars d-flex align-items-center">
+        <div class="star-rating">
+            {% for i in 1..10 %}
+            <input type="radio" id="char-star{{ i }}" name="char-rating" value="{{ i }}" />
+            <label for="char-star{{ i }}" title="{{ i }} stars">★</label>
+            {% endfor %}
+        </div>
+        <span class="ms-3 rating-value"></span>
+    </div>
+    <button id="submit-char-rating" class="btn btn-primary mt-2" disabled>Submit Rating</button>
+    <div id="char-rating-message" class="mt-2"></div>
+</div>
+
+                {% endif %}
+            </div>
+
+            <div id="ajax-notifications" class="position-fixed top-0 end-0 p-3" style="z-index: 9999"></div>
+
+            <p class="mt-4 text-muted">{{ character.description }}</p>
+
+            <h3 class="mt-5">Appears in</h3>
+            <div class="row">
+                {% for anime in character.anime %}
+                <div class="col-sm-6 col-md-4 col-lg-3">
+                    <a href="{{ path('anime_details', {'id': anime.id}) }}" class="text-decoration-none">
+                        <div class="anime-card shadow-sm p-3 bg-light rounded text-center">
+                            <img src="{{ anime.poster }}" class="img-fluid rounded" alt="{{ anime.title }}">
+                            <h5 class="mt-2">{{ anime.title }}</h5>
+                        </div>
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.star-rating {
+    display: flex;
+    font-size: 1.5em;
+    justify-content: flex-start;
+    padding: 0 0.2em;
+    text-align: center;
+}
+.star-rating input {
+    display: none;
+}
+.star-rating label {
+    color: #ccc;
+    cursor: pointer;
+    padding: 0 0.1em;
+    transition: color 0.3s;
+}
+.star-rating input:checked ~ label {
+    color: #f90;
+}
+.star-rating label:hover,
+.star-rating label:hover ~ label {
+    color: #fc0;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Handle form submissions
+    document.querySelectorAll('.ajax-form').forEach(form => {
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const button = form.querySelector('.action-btn');
+            const originalText = button.innerHTML;
+            
+            // Disable button and show loading state
+            button.disabled = true;
+            button.innerHTML = `<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>`;
+
+            try {
+                const currentState = form.dataset.state;
+                const url = currentState === 'add' ? form.dataset.addUrl : form.dataset.removeUrl;
+                
+                const response = await fetch(url, { method: 'POST' });
+                
+                if (!response.ok) {
+                    throw new Error('Action failed');
+                }
+
+                const result = await response.json();
+                
+                // Update button state and text
+                form.dataset.state = currentState === 'add' ? 'remove' : 'add';
+                button.innerHTML = result.newText;
+                
+                // Update button class
+                button.className = button.className
+                    .replace(/btn-(outline-)?danger/g, '')
+                    .trim() + ' ' + result.btnClass;
+                
+            } catch (error) {
+                console.error('Error:', error);
+                button.innerHTML = originalText;
+            } finally {
+                button.disabled = false;
+            }
+        });
+    });
+    // Character Rating
+const charStarRating = document.querySelector('.star-rating');
+if (charStarRating) {
+    const inputs = Array.from(charStarRating.querySelectorAll('input'));
+    const labels = Array.from(charStarRating.querySelectorAll('label'));
+    charStarRating.innerHTML = '';
+    for (let i = 10; i >= 1; i--) {
+        const input = document.createElement('input');
+        input.type = 'radio';
+        input.id = `char-star${i}`;
+        input.name = 'char-rating';
+        input.value = i;
+
+        const label = document.createElement('label');
+        label.setAttribute('for', `char-star${i}`);
+        label.setAttribute('title', `${i} stars`);
+        label.textContent = '★';
+
+        charStarRating.appendChild(input);
+        charStarRating.appendChild(label);
+    }
+}
+
+let selectedCharRating = 0;
+const ratingInputs = document.querySelectorAll('.star-rating input');
+const submitCharRatingBtn = document.getElementById('submit-char-rating');
+const charRatingMessage = document.getElementById('char-rating-message');
+const ratingValueDisplay = document.querySelector('.rating-value');
+
+ratingInputs.forEach(input => {
+    input.addEventListener('change', () => {
+        selectedCharRating = parseInt(input.value);
+        ratingValueDisplay.textContent = `${selectedCharRating}/10`;
+        submitCharRatingBtn.disabled = false;
+    });
+});
+
+submitCharRatingBtn?.addEventListener('click', async () => {
+    if (selectedCharRating < 1 || selectedCharRating > 10) {
+        charRatingMessage.innerHTML = '<div class="alert alert-danger">Select a rating between 1 and 10</div>';
+        return;
+    }
+
+    submitCharRatingBtn.disabled = true;
+    submitCharRatingBtn.innerHTML = `<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Submitting...`;
+
+    try {
+        const formData = new FormData();
+        formData.append('rating', selectedCharRating);
+
+        const response = await fetch('{{ path('character_rate', {'id': character.id}) }}', {
+            method: 'POST',
+            body: formData
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+            document.querySelector('.badge.bg-primary').textContent = `⭐ ${result.newRating}`;
+            charRatingMessage.innerHTML = `<div class="alert alert-success">${result.message}</div>`;
+            setTimeout(() => { charRatingMessage.innerHTML = ''; }, 3000);
+        } else {
+            throw new Error(result.message || 'Error occurred');
+        }
+    } catch (error) {
+        charRatingMessage.innerHTML = `<div class="alert alert-danger">${error.message}</div>`;
+    } finally {
+        submitCharRatingBtn.disabled = false;
+        submitCharRatingBtn.textContent = 'Submit Rating';
+    }
+});
+});
+</script>
+{% endblock %}
